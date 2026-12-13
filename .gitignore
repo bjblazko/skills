@@ -10,3 +10,6 @@ __pycache__/
 
 # Machine profiles: the home network stays local
 huepattl-tts-on-ai-pc/machine.md
+
+# Channel profiles: account details stay local
+huepattl-youtube/channel.md
