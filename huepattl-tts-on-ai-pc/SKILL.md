@@ -1,6 +1,6 @@
 ---
 name: huepattl-tts-on-ai-pc
-description: Use when narration, voice-over or other speech audio has to be generated (text to speech, Qwen3-TTS, voice cloning) and the Mac has too little memory, or when any GPU job should run on the home AI "PC" over SSH and the PC must be left as it was.
+description: Use when narration, voice-over or other speech audio has to be generated (text to speech, Qwen3-TTS, voice cloning) and the Mac has too little memory, in a neutral documentary tone or in a mood (whisper, wonder, startled, sad, happy), or when any GPU job should run on the home AI "PC" over SSH and the PC must be left as it was.
 ---
 
 # Text to speech on the AI PC
@@ -61,10 +61,41 @@ a request for a model that does not exist to Ollama every 5 minutes while that p
 loads nothing, Ollama logs `POST "/api/chat"` (404), and smart-suspend counts that as activity.
 With the owner's sudo password: `sudo systemctl stop smart-suspend.timer` before, `start` after.
 
+## Texts for the voice
+
+The voice reads exactly what it gets: prepare a spoken version of each text, keep the written one
+for the screen.
+
+- **Units spelled out**, in the text's language: "27 t" as "27 tonnes" / "27 Tonnen", "27 °C" as
+  "27 degrees Celsius" / "27 Grad Celsius", "6.4 m/s" as "metres per second" / "Meter pro
+  Sekunde"; "m³", "kN", "km/h" likewise. Compound units before their parts (°C before °, m/s
+  before m); a letter after a number apart ("39A" as "39 A").
+- **Names in their own language**: a voice speaks a foreign name by its own language's rules (a
+  German voice says "Eagle" as "Ä-ga-le"). Write the name as a reader of the text's language would
+  say it in the original: for German, "Eagle" as "Igel", "Columbia" as "Kolambia", "Michael Collins"
+  as "Maikel Kollins"; keep a German genitive ("Columbias"). Keep the list in the project, tested,
+  and have the owner listen to the first clips before applying it everywhere.
+- Changing these rules changes the spoken text: every affected clip goes stale and is spoken again.
+
+## Moods
+
+A line may name a mood: `neutral`, `lively`, `whisper`, `wonder`, `startled`, `sad`, `happy`. **Without one it is
+`neutral`: documentary, calm.** Do not add moods the owner did not ask for. Copy `scripts/speak.py` and `voices/` into
+the job folder, then:
+
+`python speak.py lines.json out/` with `[{"id": "intro", "lang": "de", "text": "...", "mood": "whisper"}]`
+
+About 20 s per line with five takes, 5 s for neutral. How moods are made, tuned and judged: [moods.md](references/moods.md).
+
 ## To Boldly Glow narration (Qwen3-TTS)
 
 Project: `packages/data-pipeline/narration/` (`synthesize.py`, `voices/`, `texts.json` from
-`npm run narrate:export`, manifest in `packages/app/public/narration/manifest.json`).
+`npm run narrate:export`, manifest in `packages/app/public/narration/manifest.json`). The spoken
+versions come from `packages/app/src/narration/spokenText.ts` (units, and names per language).
+
+- Copy inputs to the PC with `scp`, and check them (`md5sum`): macOS's rsync has reported a
+  transfer and left the old `texts.json` in place. In zsh write `"${H}:path"`, not `$H:path`
+  (`:t` is a modifier). Attach keep-awake to `$!` of the started job, not to a grep match.
 
 - On the PC: `python synthesize.py build --masters-only` speaks the stale clips into
   `work/masters/<voice>/<locale>/<id>.wav` and lists them in `work/masters/pending.json`
