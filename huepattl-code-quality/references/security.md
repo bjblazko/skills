@@ -44,7 +44,7 @@ Ask before installing a tool. Group gosec output by rule (`sed -E 's/.*: (G[0-9]
 
 **Supply chain and integrity (A03, A08)**
 - Downloads the app makes at run time: pinned versions and checksums verified before use.
-- Vendored libraries and the language runtime count as dependencies (see dependencies-licenses.md, Upgrading).
+- Vendored libraries and the language runtime count as dependencies (see the `huepattl-patch-management` skill).
 
 **Exceptional conditions and logging (A09, A10)**
 - An operation that fails for every item must not report success or go on (an empty build uploaded over a good one). Partial failure is shown as such, with the reasons.
