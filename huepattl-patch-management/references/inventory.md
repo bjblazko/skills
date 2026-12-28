@@ -15,6 +15,21 @@ git ls-files .github/workflows .forgejo/workflows .gitlab-ci.yml              # 
 Vendored files: the version is in a `VERSION` file, the header comment or the
 script that fetched them. Compare with the registry by hand; no audit sees them.
 
+### Inside a vendored bundle
+
+Find the bundled libraries and their **bundled** versions, then look up each
+one like any other package:
+
+```sh
+grep -rhoE '(@license|@version|/\*!)[^*]{0,120}' <vendor-dir> | sort -u | head -40              # license banners
+grep -rhoE '.{0,60}(version|VERSION)[ ]?[:=][ ]?"[0-9]+\.[0-9]+\.[0-9]+".{0,20}' <vendor-dir> | sort -u | head -40
+```
+
+Minified code may keep neither. Then use the lock file of the bundle's own
+repository at the released tag. Not evidence: a license list in the project, or
+what the registry resolves today; both can name versions other than the bundled
+ones. Libraries whose version cannot be found go under "not checked".
+
 ## Per ecosystem
 
 | Ecosystem | Behind | Vulnerable | Update (**changes**) |
